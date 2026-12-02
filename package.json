@@ -1,0 +1,16 @@
+{
+  "name": "autonomist-photos",
+  "private": true,
+  "type": "module",
+  "description": "自治學人 The Autonomist photo library (served via GitHub Pages)",
+  "scripts": {
+    "add": "node scripts/add.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

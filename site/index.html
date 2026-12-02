@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>自治學人 圖庫</title>
+<link rel="icon" href="brand/square.jpg">
+<style>
+  :root {
+    --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4; --card: #fff; --accent: #1c1917;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0c0a09; --fg: #f5f5f4; --muted: #a8a29e; --line: #292524; --card: #1c1917; --accent: #f5f5f4; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px;
+  }
+  h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  #count { color: var(--muted); font-size: 13px; }
+  #q {
+    flex: 1 1 200px; min-width: 0; padding: 7px 10px; font: inherit; color: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+  }
+  header a { color: var(--fg); font-size: 14px; }
+  main {
+    display: grid; gap: 12px; padding: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  button.card {
+    all: unset; cursor: pointer; display: flex; flex-direction: column; min-width: 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  }
+  button.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .thumb { aspect-ratio: 4 / 3; background: var(--line); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .meta { padding: 6px 8px; font-size: 12px; color: var(--muted); }
+  .name { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msg { padding: 32px 16px; color: var(--muted); }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 14px;
+    opacity: 0; transition: opacity .15s; pointer-events: none;
+  }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>自治學人 圖庫</h1>
+  <span id="count"></span>
+  <input id="q" type="search" placeholder="搜尋檔名或資料夾" autocomplete="off">
+  <a href="https://github.com/TheAutonomist/Storage/upload/main/photos" target="_blank" rel="noopener">上傳</a>
+</header>
+<main id="grid"></main>
+<p id="msg">載入中…</p>
+<div id="toast" role="status"></div>
+<script>
+  const base = new URL('.', location.href).href;
+  const grid = document.getElementById('grid');
+  const msg = document.getElementById('msg');
+  const count = document.getElementById('count');
+  const q = document.getElementById('q');
+  const toast = document.getElementById('toast');
+  let items = [];
+
+  const urlOf = (path) => base + path.split('/').map(encodeURIComponent).join('/');
+
+  function render() {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = items.filter((it) => words.every((w) => it.path.toLowerCase().includes(w)));
+    count.textContent = words.length ? `${shown.length} / ${items.length} 張` : `${items.length} 張`;
+    msg.textContent = shown.length ? '' : items.length ? '沒有符合的圖片' : '還沒有圖片';
+    grid.replaceChildren(...shown.map((it) => {
+      const card = document.createElement('button');
+      card.className = 'card';
+      card.title = '點擊複製網址';
+      const thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = '';
+      img.src = urlOf(it.path);
+      thumb.append(img);
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = it.path.split('/').pop();
+      const info = document.createElement('div');
+      const folder = it.path.split('/').slice(0, -1).join('/');
+      info.textContent = it.width ? `${folder} · ${it.width}×${it.height}` : folder;
+      meta.append(name, info);
+      card.append(thumb, meta);
+      card.addEventListener('click', () => copy(urlOf(it.path)));
+      return card;
+    }));
+  }
+
+  let toastTimer;
+  async function copy(url) {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.textContent = '已複製網址';
+    } catch {
+      window.prompt('複製這個網址', url);
+      return;
+    }
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('on'), 1500);
+  }
+
+  q.addEventListener('input', render);
+  fetch('manifest.json', { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((j) => { items = j.items || []; render(); })
+    .catch((e) => { msg.textContent = `無法載入 manifest.json（${e.message}）`; });
+</script>
+</body>
+</html>

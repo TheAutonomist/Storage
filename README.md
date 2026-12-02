@@ -1,4 +1,4 @@
-# The A
+# The Autonomist Storage
 
 Image library for [TheAutonomist/Main](https://github.com/TheAutonomist/Main), served from GitHub Pages at
 **https://theautonomist.github.io/Storage/**.
@@ -13,8 +13,8 @@ Every push to `main` republishes the library. A new photo shows up in the galler
 **From the browser (phone or computer)**
 
 1. Open [photos/](https://github.com/TheAutonomist/Storage/tree/main/photos) → **Add file → Upload files**.
-   To file them in a subfolder, open that folder first, or drag a whole folder (e.g. `2026-12-election/`) onto the page.
-2. Commit. That's it. Copy the photo's URL from the [gallery](https://theautonomist.github.io/Storage/) once it appears.
+   To use a subfolder, upload from inside it, or type `photos/2026/12/event-name/` into the path box.
+2. Commit. That's it.
 
 Large photos (over 2400 px or 1.5 MB) are shrunk when they're published, so phone photos are fine
 as they are. The original stays in the repo. Use JPG, PNG, WebP, AVIF, GIF or SVG. iPhone HEIC files
